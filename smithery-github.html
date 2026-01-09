@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smithery - MCP Server Registry</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 24px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: #ffffff;
+        }
+
+        .nav-link.active {
+            color: #667eea;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 60px 40px;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 64px;
+        }
+
+        .hero-title {
+            font-size: 56px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #ffffff 0%, rgba(255, 255, 255, 0.7) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.6);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .search-section {
+            max-width: 800px;
+            margin: 0 auto 48px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 4px;
+        }
+
+        .search-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 16px 20px;
+            color: #ffffff;
+            font-size: 16px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .search-input:focus {
+            outline: none;
+        }
+
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .search-button {
+            padding: 16px 32px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 8px;
+            color: #ffffff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .search-button:hover {
+            transform: translateY(-2px);
+        }
+
+        .filters {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+
+        .filter-chip {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-chip:hover,
+        .filter-chip.active {
+            background: rgba(102, 126, 234, 0.2);
+            border-color: #667eea;
+            color: #ffffff;
+        }
+
+        .servers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+
+        .server-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .server-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(102, 126, 234, 0.5);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.2);
+        }
+
+        .server-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .server-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .server-badge {
+            padding: 4px 12px;
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 12px;
+            font-size: 12px;
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        .server-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        .server-description {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .server-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .tag {
+            padding: 4px 10px;
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            border-radius: 6px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .server-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .server-stats {
+            display: flex;
+            gap: 16px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .install-button {
+            padding: 8px 16px;
+            background: rgba(102, 126, 234, 0.2);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 8px;
+            color: #667eea;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .install-button:hover {
+            background: rgba(102, 126, 234, 0.3);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 48px 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                padding: 0 20px;
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .container {
+                padding: 40px 20px;
+            }
+
+            .hero-title {
+                font-size: 36px;
+            }
+
+            .servers-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">Smithery</div>
+            <nav class="nav-links">
+                <a href="#" class="nav-link active">Registry</a>
+                <a href="#" class="nav-link">Documentation</a>
+                <a href="#" class="nav-link">CLI</a>
+                <a href="#" class="nav-link">GitHub</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="hero">
+            <h1 class="hero-title">MCP Server Registry</h1>
+            <p class="hero-subtitle">Discover and deploy Model Context Protocol servers to extend your AI capabilities</p>
+        </div>
+
+        <div class="search-section">
+            <div class="search-box">
+                <input type="text" class="search-input" placeholder="Search for MCP servers...">
+                <button class="search-button">Search</button>
+            </div>
+        </div>
+
+        <div class="filters">
+            <div class="filter-chip active">All</div>
+            <div class="filter-chip">Popular</div>
+            <div class="filter-chip">Recent</div>
+            <div class="filter-chip">GitHub</div>
+            <div class="filter-chip">Database</div>
+            <div class="filter-chip">API</div>
+        </div>
+
+        <div class="servers-grid">
+            <div class="server-card">
+                <div class="server-header">
+                    <div class="server-icon">🔌</div>
+                    <div class="server-badge">Official</div>
+                </div>
+                <h3 class="server-title">GitHub MCP Server</h3>
+                <p class="server-description">Connect to GitHub repositories, manage issues, pull requests, and collaborate on code directly from your AI assistant.</p>
+                <div class="server-tags">
+                    <span class="tag">GitHub</span>
+                    <span class="tag">Version Control</span>
+                    <span class="tag">Collaboration</span>
+                </div>
+                <div class="server-footer">
+                    <div class="server-stats">
+                        <span class="stat-item">⭐ 2.4k</span>
+                        <span class="stat-item">📥 15k</span>
+                    </div>
+                    <button class="install-button">Install</button>
+                </div>
+            </div>
+
+            <div class="server-card">
+                <div class="server-header">
+                    <div class="server-icon">🗄️</div>
+                    <div class="server-badge">Popular</div>
+                </div>
+                <h3 class="server-title">Database MCP Server</h3>
+                <p class="server-description">Query and manage databases with natural language. Supports PostgreSQL, MySQL, SQLite, and more.</p>
+                <div class="server-tags">
+                    <span class="tag">Database</span>
+                    <span class="tag">SQL</span>
+                    <span class="tag">Data</span>
+                </div>
+                <div class="server-footer">
+                    <div class="server-stats">
+                        <span class="stat-item">⭐ 1.8k</span>
+                        <span class="stat-item">📥 12k</span>
+                    </div>
+                    <button class="install-button">Install</button>
+                </div>
+            </div>
+
+            <div class="server-card">
+                <div class="server-header">
+                    <div class="server-icon">🌐</div>
+                    <div class="server-badge">New</div>
+                </div>
+                <h3 class="server-title">Web Scraper MCP</h3>
+                <p class="server-description">Extract and analyze web content, scrape data from websites, and process HTML/XML documents.</p>
+                <div class="server-tags">
+                    <span class="tag">Web</span>
+                    <span class="tag">Scraping</span>
+                    <span class="tag">Data Extraction</span>
+                </div>
+                <div class="server-footer">
+                    <div class="server-stats">
+                        <span class="stat-item">⭐ 950</span>
+                        <span class="stat-item">📥 5.2k</span>
+                    </div>
+                    <button class="install-button">Install</button>
+                </div>
+            </div>
+
+            <div class="server-card">
+                <div class="server-header">
+                    <div class="server-icon">📊</div>
+                </div>
+                <h3 class="server-title">Analytics MCP Server</h3>
+                <p class="server-description">Connect to analytics platforms, retrieve metrics, and generate insights from your data.</p>
+                <div class="server-tags">
+                    <span class="tag">Analytics</span>
+                    <span class="tag">Metrics</span>
+                    <span class="tag">Insights</span>
+                </div>
+                <div class="server-footer">
+                    <div class="server-stats">
+                        <span class="stat-item">⭐ 1.2k</span>
+                        <span class="stat-item">📥 8.5k</span>
+                    </div>
+                    <button class="install-button">Install</button>
+                </div>
+            </div>
+
+            <div class="server-card">
+                <div class="server-header">
+                    <div class="server-icon">🔐</div>
+                </div>
+                <h3 class="server-title">Security MCP Server</h3>
+                <p class="server-description">Security scanning, vulnerability assessment, and compliance checking for your applications.</p>
+                <div class="server-tags">
+                    <span class="tag">Security</span>
+                    <span class="tag">Compliance</span>
+                    <span class="tag">Scanning</span>
+                </div>
+                <div class="server-footer">
+                    <div class="server-stats">
+                        <span class="stat-item">⭐ 890</span>
+                        <span class="stat-item">📥 4.1k</span>
+                    </div>
+                    <button class="install-button">Install</button>
+                </div>
+            </div>
+
+            <div class="server-card">
+                <div class="server-header">
+                    <div class="server-icon">☁️</div>
+                </div>
+                <h3 class="server-title">Cloud Storage MCP</h3>
+                <p class="server-description">Access and manage files across cloud storage platforms like AWS S3, Google Cloud, and Azure.</p>
+                <div class="server-tags">
+                    <span class="tag">Cloud</span>
+                    <span class="tag">Storage</span>
+                    <span class="tag">Files</span>
+                </div>
+                <div class="server-footer">
+                    <div class="server-stats">
+                        <span class="stat-item">⭐ 650</span>
+                        <span class="stat-item">📥 3.8k</span>
+                    </div>
+                    <button class="install-button">Install</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>Smithery - MCP Server Registry | <a href="https://github.com/smithery-ai" style="color: rgba(255, 255, 255, 0.7); text-decoration: none;">GitHub</a></p>
+    </footer>
+
+    <script>
+        // Filter functionality
+        document.querySelectorAll('.filter-chip').forEach(chip => {
+            chip.addEventListener('click', function() {
+                document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Search functionality
+        document.querySelector('.search-button').addEventListener('click', function() {
+            const query = document.querySelector('.search-input').value;
+            console.log('Searching for:', query);
+            // Add search logic here
+        });
+
+        // Install button functionality
+        document.querySelectorAll('.install-button').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const serverTitle = this.closest('.server-card').querySelector('.server-title').textContent;
+                this.textContent = 'Installing...';
+                setTimeout(() => {
+                    this.textContent = 'Installed';
+                    this.style.background = 'rgba(16, 185, 129, 0.2)';
+                    this.style.borderColor = 'rgba(16, 185, 129, 0.3)';
+                    this.style.color = '#10b981';
+                }, 1500);
+            });
+        });
+    </script>
+</body>
+</html>

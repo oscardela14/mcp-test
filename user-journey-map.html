@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User's Journey Map</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .title {
+            font-size: 48px;
+            font-weight: 700;
+            color: #1e1e1e;
+            margin-bottom: 16px;
+            letter-spacing: -1px;
+        }
+
+        .emotion-legend {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .emotion-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .emotion-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+        }
+
+        .emotion-dot.happy {
+            background: #10b981;
+        }
+
+        .emotion-dot.neutral {
+            background: #f59e0b;
+        }
+
+        .emotion-dot.unhappy {
+            background: #ef4444;
+        }
+
+        .emotion-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #1e1e1e;
+        }
+
+        .journey-container {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow-x: auto;
+        }
+
+        .journey-timeline {
+            display: flex;
+            gap: 24px;
+            min-width: fit-content;
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .journey-step {
+            min-width: 200px;
+            max-width: 250px;
+            position: relative;
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .step-feedback {
+            display: flex;
+            gap: 4px;
+        }
+
+        .thumbs-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .step-content {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .step-content:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        .step-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e1e1e;
+            margin-bottom: 12px;
+        }
+
+        .step-description {
+            font-size: 14px;
+            color: #6c757d;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .step-section {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .section-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .section-content {
+            font-size: 14px;
+            color: #1e1e1e;
+            line-height: 1.6;
+        }
+
+        .connector-line {
+            position: absolute;
+            top: 50%;
+            left: 100%;
+            width: 24px;
+            height: 2px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+
+        .connector-line::after {
+            content: '';
+            position: absolute;
+            right: -4px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-left: 6px solid #764ba2;
+            border-top: 4px solid transparent;
+            border-bottom: 4px solid transparent;
+        }
+
+        .journey-step:last-child .connector-line {
+            display: none;
+        }
+
+        .expectations-section {
+            margin-top: 48px;
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1e1e1e;
+            margin-bottom: 24px;
+        }
+
+        .expectations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .expectation-card {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .expectation-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        .expectation-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e1e1e;
+            margin-bottom: 12px;
+        }
+
+        .expectation-text {
+            font-size: 14px;
+            color: #6c757d;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .journey-timeline {
+                flex-direction: column;
+            }
+
+            .connector-line {
+                display: none;
+            }
+
+            .journey-step {
+                max-width: 100%;
+            }
+
+            .title {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">User's Journey Map</h1>
+            <div class="emotion-legend">
+                <div class="emotion-item">
+                    <span class="emotion-dot happy"></span>
+                    <span class="emotion-label">Happy</span>
+                </div>
+                <div class="emotion-item">
+                    <span class="emotion-dot neutral"></span>
+                    <span class="emotion-label">Neutral</span>
+                </div>
+                <div class="emotion-item">
+                    <span class="emotion-dot unhappy"></span>
+                    <span class="emotion-label">Unhappy</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="journey-container">
+            <div class="journey-timeline">
+                <div class="journey-step">
+                    <div class="step-header">
+                        <div class="step-number">1</div>
+                        <div class="step-feedback">
+                            <span class="thumbs-icon">👍</span>
+                        </div>
+                    </div>
+                    <div class="step-content">
+                        <h3 class="step-title">Discovery</h3>
+                        <p class="step-description">User discovers the product through marketing channels or recommendations.</p>
+                        <div class="step-section">
+                            <div class="section-label">Experience</div>
+                            <div class="section-content">First impression and initial interaction with the product.</div>
+                        </div>
+                    </div>
+                    <div class="connector-line"></div>
+                </div>
+
+                <div class="journey-step">
+                    <div class="step-header">
+                        <div class="step-number">2</div>
+                        <div class="step-feedback">
+                            <span class="thumbs-icon">👍</span>
+                        </div>
+                    </div>
+                    <div class="step-content">
+                        <h3 class="step-title">Onboarding</h3>
+                        <p class="step-description">User goes through the initial setup and learns how to use the product.</p>
+                        <div class="step-section">
+                            <div class="section-label">Experience</div>
+                            <div class="section-content">Guided tutorial and welcome experience.</div>
+                        </div>
+                    </div>
+                    <div class="connector-line"></div>
+                </div>
+
+                <div class="journey-step">
+                    <div class="step-header">
+                        <div class="step-number">3</div>
+                        <div class="step-feedback">
+                            <span class="thumbs-icon">👍</span>
+                        </div>
+                    </div>
+                    <div class="step-content">
+                        <h3 class="step-title">First Use</h3>
+                        <p class="step-description">User completes their first meaningful task with the product.</p>
+                        <div class="step-section">
+                            <div class="section-label">Experience</div>
+                            <div class="section-content">Core functionality and value realization.</div>
+                        </div>
+                    </div>
+                    <div class="connector-line"></div>
+                </div>
+
+                <div class="journey-step">
+                    <div class="step-header">
+                        <div class="step-number">4</div>
+                        <div class="step-feedback">
+                            <span class="thumbs-icon">👍</span>
+                        </div>
+                    </div>
+                    <div class="step-content">
+                        <h3 class="step-title">Regular Use</h3>
+                        <p class="step-description">User integrates the product into their daily workflow.</p>
+                        <div class="step-section">
+                            <div class="section-label">Experience</div>
+                            <div class="section-content">Habit formation and continued engagement.</div>
+                        </div>
+                    </div>
+                    <div class="connector-line"></div>
+                </div>
+
+                <div class="journey-step">
+                    <div class="step-header">
+                        <div class="step-number">5</div>
+                        <div class="step-feedback">
+                            <span class="thumbs-icon">👎</span>
+                        </div>
+                    </div>
+                    <div class="step-content">
+                        <h3 class="step-title">Issue Encountered</h3>
+                        <p class="step-description">User faces a problem or limitation with the product.</p>
+                        <div class="step-section">
+                            <div class="section-label">Experience</div>
+                            <div class="section-content">Frustration point that needs resolution.</div>
+                        </div>
+                    </div>
+                    <div class="connector-line"></div>
+                </div>
+
+                <div class="journey-step">
+                    <div class="step-header">
+                        <div class="step-number">6</div>
+                        <div class="step-feedback">
+                            <span class="thumbs-icon">👍</span>
+                        </div>
+                    </div>
+                    <div class="step-content">
+                        <h3 class="step-title">Resolution</h3>
+                        <p class="step-description">User finds a solution or receives support.</p>
+                        <div class="step-section">
+                            <div class="section-label">Experience</div>
+                            <div class="section-content">Support interaction and problem resolution.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="expectations-section">
+            <h2 class="section-title">Expectations</h2>
+            <div class="expectations-grid">
+                <div class="expectation-card">
+                    <h3 class="expectation-title">Performance</h3>
+                    <p class="expectation-text">Users expect fast, responsive performance with minimal loading times and smooth interactions.</p>
+                </div>
+                <div class="expectation-card">
+                    <h3 class="expectation-title">Ease of Use</h3>
+                    <p class="expectation-text">Intuitive interface that requires minimal learning curve and provides clear guidance.</p>
+                </div>
+                <div class="expectation-card">
+                    <h3 class="expectation-title">Value Delivery</h3>
+                    <p class="expectation-text">Product should deliver on its promises and provide tangible value to the user.</p>
+                </div>
+                <div class="expectation-card">
+                    <h3 class="expectation-title">Support</h3>
+                    <p class="expectation-text">Accessible customer support that responds quickly and resolves issues effectively.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
